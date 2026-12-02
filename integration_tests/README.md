@@ -1,6 +1,6 @@
-# Registry integration tests
+# Integration tests
 
-These projects validate the supported C++17 registry integration models across
+The registry projects validate the supported C++17 integration models across
 real shared libraries.
 
 ## `runtime_single`
@@ -20,6 +20,15 @@ the application controls every linked image and their C++ ABI is compatible.
 Each library owns a registry and the application combines their snapshots with
 `advanced::composite_thread_registry`. Ownership remains with the libraries.
 
-Each directory is a standalone CMake project. Install ThreadSchedule to a test
-prefix, configure the chosen project with `CMAKE_PREFIX_PATH`, then build and
-run CTest.
+Each registry scenario is a standalone CMake project. Install ThreadSchedule
+to a test prefix, configure the chosen project with `CMAKE_PREFIX_PATH`, then
+build and run CTest.
+
+## `modules`
+
+This standalone mcpp package builds three C++26 translation units using
+headers, `import threadschedule`, and both `import std` and
+`import threadschedule`. It passes core objects across them and checks registry
+identity. Run `mcpp test` from the directory in header-only registry mode, and
+`mcpp test --features runtime` for the shared registry. See the
+[mcpp development guide](../docs/MCPP.md) for toolchain details.

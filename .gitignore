@@ -51,3 +51,8 @@ build_*/
 build-*/
 install/
 build_runtime/
+
+# mcpp build output
+.mcpp/
+target/
+mcpp.lock

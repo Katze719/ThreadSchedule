@@ -1,0 +1,22 @@
+[package]
+name = "threadschedule-module-tests"
+version = "0.1.0"
+standard = "c++26"
+mcpp = ">=2026.11.22.1"
+
+[toolchain]
+default = "gcc@16.2.0"
+
+[build]
+sources = []
+cxx_runtime = "host-coupled"
+
+[dependencies]
+threadschedule = { path = "../..", features = ["modules"] }
+
+[features]
+runtime = { forward = ["threadschedule/runtime"], defines = ["THREADSCHEDULE_RUNTIME"] }
+
+[test]
+discover = ["tests/**/*.cpp"]
+programs = "directory"

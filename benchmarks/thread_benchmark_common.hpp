@@ -1,6 +1,15 @@
 #pragma once
 
-#include "thread_benchmark_build.hpp"
+#if defined(THREADSCHEDULE_MCPP_BENCHMARK)
+#  if defined(NDEBUG)
+#    define THREAD_BENCH_BUILD_TYPE "Release"
+#  else
+#    define THREAD_BENCH_BUILD_TYPE "Debug"
+#  endif
+#  define THREAD_BENCH_COMPILER_FLAGS "See the mcpp compile_commands.json for this build"
+#else
+#  include "thread_benchmark_build.hpp"
+#endif
 
 #include <threadschedule/this_thread.hpp>
 #include <threadschedule/thread.hpp>

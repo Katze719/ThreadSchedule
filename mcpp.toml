@@ -1,0 +1,116 @@
+[package]
+name = "threadschedule"
+version = "4.0.0"
+standard = "c++23"
+license = "MIT"
+mcpp = ">=2026.11.22.1"
+
+[toolchain]
+default = "gcc@16.2.0"
+
+[build]
+sources = []
+include_dirs = ["include"]
+cxx_runtime = "host-coupled"
+
+[lib]
+path = "modules/threadschedule.cppm"
+
+[target.linux.build]
+cxxflags = ["-pthread"]
+ldflags = ["-pthread", "-lrt"]
+
+[target.x86_64-windows-gnu]
+linkage = "dynamic"
+cxx_runtime = "toolchain-coupled"
+
+[features]
+benchmarks = []
+modules = { sources = ["modules/threadschedule.cppm"] }
+runtime = { defines = ["THREADSCHEDULE_RUNTIME"] }
+
+[feature-deps.benchmarks]
+nlohmann.json = "=3.12.0"
+
+[feature-deps.runtime]
+threadschedule.runtime = { path = "src" }
+
+[dev-dependencies]
+compat.gtest = { version = "=1.15.2", features = ["main"] }
+
+[test]
+# CMake compiles the lifetime diagnostic fixture without linking it as a test program.
+discover = ["tests/*.cpp", "!tests/lifetime_annotations_test.cpp"]
+
+[targets.threadschedule]
+kind = "lib"
+required_features = ["modules"]
+
+[targets.basic_example]
+kind = "bin"
+main = "examples/basic_example.cpp"
+
+[targets.getting_started_example]
+kind = "bin"
+main = "examples/getting_started/main.cpp"
+
+[targets.registry_example]
+kind = "bin"
+main = "examples/registry_example.cpp"
+
+[targets.registry_merge_example]
+kind = "bin"
+main = "examples/registry_merge_example.cpp"
+
+[targets.external_registry_example]
+kind = "bin"
+main = "examples/external_registry_example.cpp"
+
+[targets.registry_chainable_example]
+kind = "bin"
+main = "examples/registry_chainable_example.cpp"
+
+[targets.scheduled_tasks_example]
+kind = "bin"
+main = "examples/scheduled_tasks_example.cpp"
+
+[targets.error_handling_example]
+kind = "bin"
+main = "examples/error_handling_example.cpp"
+
+[targets.thread_configuration_example]
+kind = "bin"
+main = "examples/thread_configuration_example.cpp"
+
+[targets.short_lived_thread_example]
+kind = "bin"
+main = "examples/short_lived_thread_example.cpp"
+
+[targets.this_thread_example]
+kind = "bin"
+main = "examples/this_thread_example.cpp"
+
+[targets.jthread_example]
+kind = "bin"
+main = "examples/jthread_example.cpp"
+
+[targets.thread_by_name_view_example]
+kind = "bin"
+main = "examples/thread_by_name_view_example.cpp"
+
+[targets.module_example]
+kind = "bin"
+main = "examples/modules/main.cpp"
+required_features = ["modules"]
+
+[targets.thread_benchmarks]
+kind = "bin"
+main = "benchmarks/thread_benchmarks.cpp"
+required_features = ["benchmarks"]
+defines = ["THREADSCHEDULE_MCPP_BENCHMARK"]
+
+[targets.thread_allocation_benchmarks]
+kind = "bin"
+main = "benchmarks/thread_allocation_benchmarks.cpp"
+required_features = ["benchmarks"]
+defines = ["THREADSCHEDULE_MCPP_BENCHMARK"]

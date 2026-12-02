@@ -1,0 +1,101 @@
+name: mcpp Development
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  MCPP_VERSION: '2026.11.22.1'
+  MCPP_JOBS: '2'
+
+jobs:
+  linux:
+    name: Linux GCC / C++${{ matrix.standard }} / ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        standard: [23, 26]
+        profile: [dev, release]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned mcpp
+        env:
+          MCPP_NO_PATH: '1'
+        run: |
+          installer="$RUNNER_TEMP/mcpp-install.sh"
+          curl --fail --location --retry 3 --output "$installer" \
+            "https://github.com/mcpp-community/mcpp/releases/download/v$MCPP_VERSION/install.sh"
+          bash "$installer"
+          printf '%s\n' "$HOME/.mcpp/bin" >> "$GITHUB_PATH"
+      - run: mcpp --version
+      - name: Build and test C++23 with headers
+        if: matrix.standard == 23
+        run: |
+          mcpp build --profile ${{ matrix.profile }} --strict
+          mcpp run getting_started_example --profile ${{ matrix.profile }}
+          mcpp test --profile ${{ matrix.profile }} --timeout 120
+      - name: Run C++23 module example
+        if: matrix.standard == 23
+        run: mcpp run module_example --features modules --profile ${{ matrix.profile }}
+      - name: Test mixed C++26 consumers
+        if: matrix.standard == 26
+        working-directory: integration_tests/modules
+        run: |
+          mcpp test --profile ${{ matrix.profile }}
+          mcpp test --features runtime --profile ${{ matrix.profile }}
+      - name: Test the optional shared registry
+        if: matrix.standard == 23 && matrix.profile == 'release'
+        run: mcpp test runtime_registry_test --features runtime --profile release --timeout 120
+      - name: Test native benchmark targets
+        if: matrix.standard == 23 && matrix.profile == 'release'
+        run: |
+          mcpp run thread_benchmarks --features benchmarks --profile release -- --self-test
+          mcpp run thread_allocation_benchmarks --features benchmarks --profile release -- --self-test
+      - name: Cross-build Windows examples
+        if: matrix.standard == 23 && matrix.profile == 'dev'
+        run: mcpp build --target x86_64-windows-gnu --features runtime --profile release --strict
+
+  windows:
+    name: Windows MinGW-w64 / C++23 / release
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned mcpp
+        shell: pwsh
+        run: |
+          $name = "mcpp-${env:MCPP_VERSION}-windows-x86_64"
+          $release = "https://github.com/mcpp-community/mcpp/releases/download/v$env:MCPP_VERSION"
+          $archive = Join-Path $env:RUNNER_TEMP "$name.zip"
+          Invoke-WebRequest "$release/$name.zip" -OutFile $archive
+          $checksum = (Invoke-RestMethod "$release/$name.zip.sha256") -split '\s+' | Select-Object -First 1
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $checksum) {
+            throw "mcpp release checksum mismatch"
+          }
+          Expand-Archive $archive -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP "$name/bin" >> $env:GITHUB_PATH
+      - run: mcpp --version
+      - name: Build Windows examples and locate the MinGW runtime
+        shell: pwsh
+        env:
+          MCPP_COMPILE_COMMANDS: mcpp-windows-compile-commands.json
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          mcpp build --target x86_64-windows-gnu --profile release --strict
+          $commands = Get-Content $env:MCPP_COMPILE_COMMANDS -Raw | ConvertFrom-Json
+          $compilerBin = Split-Path $commands[0].arguments[0] -Parent
+          $compilerBin >> $env:GITHUB_PATH
+      - name: Run the header example
+        run: mcpp run getting_started_example --target x86_64-windows-gnu --profile release
+      - name: Run C++23 unit tests
+        run: mcpp test --target x86_64-windows-gnu --profile release --timeout 120
+      - name: Test the optional shared registry
+        run: mcpp test runtime_registry_test --target x86_64-windows-gnu --features runtime --profile release --timeout 120

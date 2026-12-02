@@ -41,6 +41,16 @@ The optional `ThreadSchedule::Runtime` centralizes the global registry, but it
 uses the same C++ ABI contract. Do not mix GCC/libstdc++, MinGW, and MSVC
 artifacts. ThreadSchedule does not provide a C ABI or a portable plugin ABI.
 
+### Experimental named module
+
+The module exports declarations from the portable headers with their original
+C++ linkage. The Linux GCC C++26 integration passes objects between importing
+and including translation units and checks shared registry state in both build
+modes. Build the module and its consumers with matching compiler, C++ standard,
+standard-library ABI, and runtime settings. Compiler module artifacts are
+specific to the build that produces them. See the [mcpp guide](MCPP.md) for the
+experimental module matrix.
+
 ### `expected` across GCC versions
 
 `threadschedule::expected<T, E>` uses the same storage design across C++
