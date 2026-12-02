@@ -70,6 +70,9 @@ optional `shared=True` setting. `conan create . --build=missing` builds
 the package and its `test_package` consumer. Conan packaging does not change
 the CMake target names.
 
+Conan 2.35 and newer can also obtain the recipe using an experimental Git
+requirement pinned to a release tag. See the [README example](../README.md#conan-2).
+
 The experimental named module is available from the source checkout through
 the separate [mcpp development build](MCPP.md). CMake and Conan consumers use
 the public headers and targets described here.
