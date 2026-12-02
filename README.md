@@ -41,14 +41,19 @@ where the same tests pass cleanly.
 
 ## Install
 
-The recommended source integration uses CMake FetchContent:
+Prepackaged headers and source archives are available on the
+[GitHub Releases page](https://github.com/Katze719/ThreadSchedule/releases).
+
+### CMake
+
+The recommended source integration uses CMake FetchContent.
 
 ```cmake
 include(FetchContent)
 FetchContent_Declare(
     ThreadSchedule
     GIT_REPOSITORY https://github.com/Katze719/ThreadSchedule.git
-    GIT_TAG v4.0.0
+    GIT_TAG v4.1.0
 )
 FetchContent_MakeAvailable(ThreadSchedule)
 
@@ -75,12 +80,50 @@ find_package(ThreadSchedule 4 CONFIG REQUIRED)
 target_link_libraries(my_app PRIVATE ThreadSchedule::ThreadSchedule)
 ```
 
-Conan 2 consumers can build a local package directly from the release source:
+### Conan 2
+
+Conan 2 consumers can build a local package directly from the release source.
 
 ```bash
 conan profile detect
 conan create . --build=missing
 ```
+
+Conan 2.35 added experimental Git requirements. The consumer's `conanfile.py`
+can request the recipe from the matching GitHub tag. Run `conan install .
+--build=missing` in the consumer project to build the package from source.
+[Conan Git requirements](https://docs.conan.io/2/devops/git_requires.html#example)
+
+```python
+from conan import ConanFile
+
+
+class MyApp(ConanFile):
+    settings = "os", "compiler", "build_type", "arch"
+    generators = "CMakeDeps", "CMakeToolchain"
+
+    def requirements(self):
+        self.requires("threadschedule/4.1.0", git="Katze719/ThreadSchedule@v4.1.0")
+```
+
+With `CMakeDeps`, use `find_package(ThreadSchedule CONFIG REQUIRED)` and link
+`ThreadSchedule::ThreadSchedule`. Set `shared=True` for the optional
+`ThreadSchedule::Runtime` target. Header-only mode is the default.
+
+### mcpp
+
+Add the tagged source to the consumer's `mcpp.toml` to use the headers.
+
+```toml
+[dependencies]
+threadschedule = { git = "https://github.com/Katze719/ThreadSchedule.git", tag = "v4.1.0" }
+```
+
+Add `features = ["modules"]` to the dependency to enable the experimental
+`import threadschedule;` interface on Linux with GCC 16.2.0 and C++23 or C++26.
+See the [mcpp guide](docs/MCPP.md) for toolchain setup and a complete example.
+
+### Windows Vista compatibility
 
 Windows Vista compatibility mode is available when older platform targeting is
 required. It reduces Windows feature usage to avoid Win7+ only paths. This mode
@@ -94,9 +137,6 @@ cmake -S . -B build -DTHREADSCHEDULE_WINDOWS_VISTA_COMPAT=ON
 ```bash
 conan create . -o '&:windows_vista_compat=True' --build=missing
 ```
-
-The recipe is tested in CI. Its standard `shared=True` option packages the
-optional `ThreadSchedule::Runtime`; header-only mode remains the default.
 
 ## Start in five minutes
 

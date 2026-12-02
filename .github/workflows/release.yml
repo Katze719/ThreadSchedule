@@ -47,8 +47,8 @@ jobs:
           --exclude='.github' \
           --transform "s,^,threadschedule-${{ steps.get_version.outputs.version }}/," \
           include/ src/ cmake/ examples/ tests/ test_package/ benchmarks/ \
-          integration_tests/ docs/ CMakeLists.txt Doxyfile conanfile.py \
-          VERSION CHANGELOG.md README.md LICENSE
+          integration_tests/ docs/ modules/ CMakeLists.txt Doxyfile conanfile.py \
+          mcpp.toml VERSION CHANGELOG.md README.md LICENSE
     
     - name: Create header-only package
       run: |

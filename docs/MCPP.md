@@ -80,8 +80,8 @@ int main()
 }
 ```
 
-For a separate mcpp package, add a path dependency on the ThreadSchedule
-checkout. Put the application above in `src/main.cpp` and run `mcpp run`.
+For a separate mcpp package, add a Git dependency pinned to a ThreadSchedule
+release tag. Put the application above in `src/main.cpp` and run `mcpp run`.
 
 ```toml
 [package]
@@ -93,8 +93,11 @@ standard = "c++23"
 default = "gcc@16.2.0"
 
 [dependencies]
-threadschedule = { path = "../ThreadSchedule", features = ["modules"] }
+threadschedule = { git = "https://github.com/Katze719/ThreadSchedule.git", tag = "v4.1.0", features = ["modules"] }
 ```
+
+To develop against a local checkout, use `path = "../ThreadSchedule"` in place
+of `git` and `tag`.
 
 For header-based use, omit `features = ["modules"]` and include
 `<threadschedule/threadschedule.hpp>`. To use the optional registry runtime,

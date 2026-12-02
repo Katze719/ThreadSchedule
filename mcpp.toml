@@ -1,8 +1,10 @@
 [package]
 name = "threadschedule"
-version = "4.0.0"
+version = "4.1.0"
 standard = "c++23"
+description = "Thread management and scheduling for C++"
 license = "MIT"
+repo = "https://github.com/Katze719/ThreadSchedule"
 mcpp = ">=2026.11.22.1"
 
 [toolchain]
