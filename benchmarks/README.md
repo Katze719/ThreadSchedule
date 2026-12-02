@@ -44,6 +44,8 @@ artifacts and are no longer generated.
 
 ## Comparing thread costs
 
+The two standalone runners can also be built and run with [mcpp](../docs/MCPP.md#run-the-thread-benchmarks).
+
 The standalone thread runners use the selected C++ standard (C++17 minimum)
 and CMake build-type flags. Unlike the pool benchmark targets, they do not
 force C++23 or `-march=native`. Use a Release build for published measurements:

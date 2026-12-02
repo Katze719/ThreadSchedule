@@ -122,6 +122,16 @@ The complete [getting-started project](examples/getting_started/CMakeLists.txt)
 includes its own `CMakeLists.txt` and is tested against a freshly installed
 package.
 
+## Develop with mcpp
+
+The checkout supports native mcpp builds with an automatically provisioned GCC
+toolchain, debug and release profiles, the existing unit tests, and standalone
+thread benchmarks. On Linux, the experimental C++23/C++26 interface supports
+`import std;` and `import threadschedule;`. Existing projects can continue to
+consume the C++17 headers and optional shared runtime through CMake or Conan 2.
+See [mcpp development and module consumption](docs/MCPP.md) for commands and
+the tested configurations.
+
 ## Choose the right type
 
 | Need                                                           | Start with                      |

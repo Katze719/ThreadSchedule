@@ -1,0 +1,30 @@
+[package]
+namespace = "threadschedule"
+name = "runtime"
+version = "4.0.0"
+standard = "c++23"
+license = "MIT"
+mcpp = ">=2026.11.22.1"
+
+[toolchain]
+default = "gcc@16.2.0"
+
+[build]
+sources = ["runtime_registry.cpp"]
+include_dirs = ["../include"]
+private_include_dirs = ["../include"]
+flags = [
+    { glob = "runtime_registry.cpp", defines = ["THREADSCHEDULE_RUNTIME", "THREADSCHEDULE_EXPORTS", "THREADSCHEDULE_INTERNAL_RUNTIME_BUILD=1"] },
+]
+cxx_runtime = "host-coupled"
+
+[target.linux.build]
+cxxflags = ["-pthread"]
+ldflags = ["-pthread", "-lrt"]
+
+[target.x86_64-windows-gnu]
+linkage = "dynamic"
+cxx_runtime = "toolchain-coupled"
+
+[targets.threadschedule_runtime]
+kind = "shared"

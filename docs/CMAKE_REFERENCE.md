@@ -70,5 +70,9 @@ optional `shared=True` setting. `conan create . --build=missing` builds
 the package and its `test_package` consumer. Conan packaging does not change
 the CMake target names.
 
+The experimental named module is available from the source checkout through
+the separate [mcpp development build](MCPP.md). CMake and Conan consumers use
+the public headers and targets described here.
+
 The old `StableAbi` and `Module` targets and their associated options were
 removed in 3.0. See [the migration guide](MIGRATION_V3.md).

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added a native mcpp development build with a pinned GCC toolchain, examples,
+  tests, standalone thread benchmarks, and the optional shared registry runtime.
+- Added an experimental `threadschedule` named module for the portable API,
+  with Linux GCC integration tests for C++23 and C++26 development.
+
 ## v4.0.0
 
 ### Breaking changes
