@@ -457,11 +457,11 @@ range 1 through 99. Invalid direct construction throws `std::invalid_argument`;
 the parallel `create(...)` factories return `result<T>`.
 
 On Windows, normal priorities map to `IDLE`, `BELOW_NORMAL`, `NORMAL`,
-`ABOVE_NORMAL`, or `HIGHEST`. Exact nice values use the same safe mapping and
-never select `TIME_CRITICAL`. Portable realtime requests map only to
-`ABOVE_NORMAL` or `HIGHEST`. Code requiring other native behavior can call the
-platform API through `advanced::native_handle(...)`. MinGW-w64 uses the same
-Win32 behavior through its pthread-to-`HANDLE` adapter.
+`ABOVE_NORMAL`, or `HIGHEST`. Exact nice values use the same mapping.
+Portable realtime requests map to `ABOVE_NORMAL` or `HIGHEST`. To request
+`THREAD_PRIORITY_TIME_CRITICAL` explicitly, use `advanced::windows_time_critical()`.
+MinGW-w64 uses the same Win32 behavior through its pthread-to-`HANDLE` adapter.
+[Native scheduling](ADVANCED.md#native-scheduling)
 
 `thread`, C++20 `jthread`, `thread_view`, and `this_thread` provide `set_priority`, `set_nice`, `get_priority`, `get_nice`,
 and error-preserving `get_affinity` operations. Linux readback reports the effective portable value: `SCHED_IDLE` maps to

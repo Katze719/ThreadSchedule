@@ -136,6 +136,44 @@ TEST(AdvancedApi, NativeThreadIdConversionRejectsNarrowing)
   EXPECT_EQ(oversized.error(), std::make_error_code(std::errc::invalid_argument));
 }
 
+#ifdef _WIN32
+TEST(AdvancedApi, WindowsTimeCriticalPriorityAppliesBeforeCallableRuns)
+{
+  threadschedule::thread_config config;
+  config.set_scheduling(advanced::windows_time_critical());
+  int observed = THREAD_PRIORITY_ERROR_RETURN;
+  auto worker
+      = threadschedule::thread::create(config, [&observed] { observed = GetThreadPriority(GetCurrentThread()); });
+  if (!worker && worker.error() == std::error_code(ERROR_ACCESS_DENIED, std::system_category()))
+    GTEST_SKIP() << worker.error().message();
+
+  ASSERT_TRUE(worker.has_value()) << worker.error().message();
+  ASSERT_TRUE(worker->join().has_value());
+  EXPECT_EQ(observed, THREAD_PRIORITY_TIME_CRITICAL);
+}
+
+TEST(AdvancedApi, WindowsTimeCriticalPriorityCanBeAppliedAtRuntime)
+{
+  threadschedule::thread worker(
+      []
+        {
+          threadschedule::thread_config config;
+          config.set_scheduling(advanced::windows_time_critical());
+          auto applied = threadschedule::this_thread::configure(config);
+          if (!applied && applied.error() == std::error_code(ERROR_ACCESS_DENIED, std::system_category()))
+            GTEST_SKIP() << applied.error().message();
+
+          ASSERT_TRUE(applied.has_value()) << applied.error().message();
+          EXPECT_EQ(GetThreadPriority(GetCurrentThread()), THREAD_PRIORITY_TIME_CRITICAL);
+
+          auto highest = threadschedule::this_thread::set_priority(threadschedule::priority_level::highest);
+          ASSERT_TRUE(highest.has_value()) << highest.error().message();
+          EXPECT_EQ(GetThreadPriority(GetCurrentThread()), THREAD_PRIORITY_HIGHEST);
+        });
+  ASSERT_TRUE(worker.join().has_value());
+}
+#endif
+
 TEST(AdvancedApi, NegativeNumaThreadIndexWrapsWithinNode)
 {
   advanced::cpu_topology topology;

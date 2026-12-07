@@ -2,7 +2,7 @@
 
 /**
  * @file scheduling.hpp
- * @brief Portable scheduling intents and priority configuration.
+ * @brief Scheduling intents and priority configuration.
  */
 
 #include <cstdint>
@@ -19,7 +19,7 @@ struct scheduling_config_access;
 }
 
 /**
- * @brief Portable scheduling intents that map to platform-specific behavior.
+ * @brief Scheduling intents that map to platform-specific behavior.
  */
 enum class scheduling_intent : std::uint8_t
 {
@@ -36,7 +36,11 @@ enum class scheduling_intent : std::uint8_t
   /** @brief Request POSIX round-robin realtime scheduling. */
   realtime_round_robin,
   /** @brief Apply an explicit nice-level priority value. */
-  nice
+  nice,
+#ifdef _WIN32
+  /** @brief Request the Win32 time-critical thread priority through the advanced API. */
+  time_critical,
+#endif
 };
 
 /** @brief Portable non-realtime priority levels. */

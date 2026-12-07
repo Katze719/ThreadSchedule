@@ -2,10 +2,11 @@
 
 /**
  * @file advanced/native_thread.hpp
- * @brief Native thread identity and handle escape hatches.
+ * @brief Native thread identity, handle access, and scheduling.
  */
 
 #include "../jthread.hpp"
+#include "../scheduling.hpp"
 #include "../thread.hpp"
 #include "../thread_id.hpp"
 
@@ -56,6 +57,13 @@ native_handle(jthread& value) -> std::jthread::native_handle_type
 #endif
 
 #ifdef _WIN32
+/** @brief Request THREAD_PRIORITY_TIME_CRITICAL for Windows thread configuration. */
+[[nodiscard]] constexpr auto
+windows_time_critical() noexcept -> scheduling_config
+{
+  return ::threadschedule::detail::scheduling_config_access::make(scheduling_intent::time_critical);
+}
+
 using native_thread_id = unsigned long;
 #else
 using native_thread_id = pid_t;

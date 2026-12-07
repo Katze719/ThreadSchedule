@@ -88,6 +88,10 @@ to_native(scheduling_config config) noexcept -> native_scheduling_config
       return native_schedule::realtime_rr(config.priority_value());
     case scheduling_intent::nice:
       return native_schedule::posix_nice(config.priority_value());
+#ifdef _WIN32
+    case scheduling_intent::time_critical:
+      return native_schedule::native_windows_priority(THREAD_PRIORITY_TIME_CRITICAL);
+#endif
     case scheduling_intent::normal:
     default:
       return native_schedule::normal();

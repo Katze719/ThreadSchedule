@@ -50,20 +50,38 @@ leaves 56 bytes of inline storage; larger or over-aligned callables use the heap
 platform-native handle escape hatch. The portable core types intentionally do
 not expose toolchain-specific handle types as member functions.
 
-Scheduling intent remains portable even in advanced profiles: use
-`thread_config`, `schedule::*`, `priority_level`, `nice_value`, and
-`realtime_priority`. ThreadSchedule does not publish a second native scheduling
-type system. Code that truly needs a POSIX or Win32-only policy uses
-`advanced::native_handle(...)` and calls the platform API directly. Raw OS
-thread IDs exist only as `advanced::native_thread_id`, for APIs such as Linux
-cgroup attachment. Converting a registry `thread_id` with
+Use `thread_config`, `schedule::*`, `priority_level`, `nice_value`, and
+`realtime_priority` for portable scheduling. For other native policies, use
+`advanced::native_handle(...)` with the platform API. Raw OS thread IDs exist
+only as `advanced::native_thread_id`, for APIs such as Linux cgroup attachment.
+Converting a registry `thread_id` with
 `advanced::native_id(...)` returns a `result<native_thread_id>` and rejects
 values that cannot fit the platform ID type.
 
-Normal Windows priority configuration does not alter the process priority
-class and does not select `THREAD_PRIORITY_TIME_CRITICAL`. Under MinGW-w64,
-the implementation obtains the Win32 `HANDLE` with `pthread_gethandle()`; a
-`pthread_t` is never reinterpreted as a handle or thread ID.
+On Windows, `advanced::windows_time_critical()` from
+`<threadschedule/advanced/native_thread.hpp>` requests
+`THREAD_PRIORITY_TIME_CRITICAL`. Add the request with
+`thread_config::set_scheduling()`. Pass the configuration to a thread
+constructor to apply the priority before the callable runs, or pass it to
+`configure()` for a running thread. The calling thread can configure itself
+as follows.
+
+```cpp
+#include <threadschedule/advanced/native_thread.hpp>
+#include <threadschedule/this_thread.hpp>
+
+auto enable_time_critical() -> threadschedule::result<void>
+{
+  threadschedule::thread_config config;
+  config.set_scheduling(threadschedule::advanced::windows_time_critical());
+  return threadschedule::this_thread::configure(config);
+}
+```
+
+The request sets the thread's priority within its process priority class.
+Portable `get_priority()` and `get_nice()` report `priority_level::highest`
+and `-20` for a time-critical thread. Under MinGW-w64, the implementation
+obtains the Win32 `HANDLE` with `pthread_gethandle()`.
 
 Windows `cpu_id` values use `processor_group * 64 + processor_index`.
 `thread_affinity` represents one processor group at a time, matching

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added `advanced::windows_time_critical()` for applying `THREAD_PRIORITY_TIME_CRITICAL`
+  at thread startup or while a thread is running on Windows.
+
 ## v4.1.0
 
 - Added a native mcpp development build with a pinned GCC toolchain, examples,
