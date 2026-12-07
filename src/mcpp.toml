@@ -1,7 +1,7 @@
 [package]
 namespace = "threadschedule"
 name = "runtime"
-version = "4.1.0"
+version = "4.2.0"
 standard = "c++23"
 license = "MIT"
 mcpp = ">=2026.11.22.1"

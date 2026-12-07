@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.2.0
 
 - Added `advanced::windows_time_critical()` for applying `THREAD_PRIORITY_TIME_CRITICAL`
   at thread startup or while a thread is running on Windows.

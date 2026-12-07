@@ -53,7 +53,7 @@ include(FetchContent)
 FetchContent_Declare(
     ThreadSchedule
     GIT_REPOSITORY https://github.com/Katze719/ThreadSchedule.git
-    GIT_TAG v4.1.0
+    GIT_TAG v4.2.0
 )
 FetchContent_MakeAvailable(ThreadSchedule)
 
@@ -103,7 +103,7 @@ class MyApp(ConanFile):
     generators = "CMakeDeps", "CMakeToolchain"
 
     def requirements(self):
-        self.requires("threadschedule/4.1.0", git="Katze719/ThreadSchedule@v4.1.0")
+        self.requires("threadschedule/4.2.0", git="Katze719/ThreadSchedule@v4.2.0")
 ```
 
 With `CMakeDeps`, use `find_package(ThreadSchedule CONFIG REQUIRED)` and link
@@ -116,7 +116,7 @@ Add the tagged source to the consumer's `mcpp.toml` to use the headers.
 
 ```toml
 [dependencies]
-threadschedule = { git = "https://github.com/Katze719/ThreadSchedule.git", tag = "v4.1.0" }
+threadschedule = { git = "https://github.com/Katze719/ThreadSchedule.git", tag = "v4.2.0" }
 ```
 
 Add `features = ["modules"]` to the dependency to enable the experimental
