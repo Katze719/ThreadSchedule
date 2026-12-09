@@ -70,6 +70,17 @@ optional `shared=True` setting. `conan create . --build=missing` builds
 the package and its `test_package` consumer. Conan packaging does not change
 the CMake target names.
 
+Header-only packages (`shared=False`) use the same Conan package ID across
+C++ standards for the same remaining settings and options. The consuming
+project compiles the headers with its own C++ standard (at least C++17).
+
+With `shared=True`, `compiler.cppstd` is part of the package ID. Build each
+desired standard using `-s:h compiler.cppstd=<standard>` and publish the
+resulting binaries under the same Conan recipe revision. Use
+`--build='threadschedule/*'` to explicitly build each variant. Conan's default
+compatibility rules can reuse a binary built with another standard when the
+requested variant is missing.
+
 Conan 2.35 and newer can also obtain the recipe using an experimental Git
 requirement pinned to a release tag. See the [README example](../README.md#conan-2).
 

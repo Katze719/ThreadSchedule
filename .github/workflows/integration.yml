@@ -137,7 +137,23 @@ jobs:
     - name: Create and test the header-only package
       run: |
         conan profile detect
-        conan create . --build=missing --no-remote
+        conan create . -s:h compiler.cppstd=17 --build=missing --no-remote
+        conan test test_package "threadschedule/$(cat VERSION)" -s:h compiler.cppstd=23 --build=never --no-remote
+    - name: Verify C++ standard handling in Conan package IDs
+      run: |
+        # Inspect the requested IDs before Conan can select a compatible binary.
+        package_id() {
+          conan graph info --requires="threadschedule/$(cat VERSION)" --no-remote \
+            --build='threadschedule/*' -s:h "compiler.cppstd=$1" -o:h "threadschedule/*:shared=$2" \
+            --format=json | jq -er '.graph.nodes[] | select(.name == "threadschedule") | .package_id'
+        }
+
+        header_cpp17=$(package_id 17 False)
+        header_cpp23=$(package_id 23 False)
+        shared_cpp17=$(package_id 17 True)
+        shared_cpp23=$(package_id 23 True)
+        test "$header_cpp17" = "$header_cpp23"
+        test "$shared_cpp17" != "$shared_cpp23"
     - name: Create and test the shared-runtime package
       run: conan create . -o '&:shared=True' --build=missing --no-remote
     - name: Create and test package with Vista compatibility mode option

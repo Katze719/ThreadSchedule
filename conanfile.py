@@ -53,6 +53,7 @@ class ThreadScheduleConan(ConanFile):
     def package_id(self):
         if not self.info.options.shared:
             self.info.settings.rm_safe("build_type")
+            self.info.settings.rm_safe("compiler.cppstd")
             self.info.options.rm_safe("fPIC")
 
     def layout(self):

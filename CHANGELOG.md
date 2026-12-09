@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Reuse Conan header-only packages across C++ standards. Shared runtime packages
+  retain the C++ standard in their package IDs.
+
 ## v4.2.0
 
 - Added `advanced::windows_time_critical()` for applying `THREAD_PRIORITY_TIME_CRITICAL`
