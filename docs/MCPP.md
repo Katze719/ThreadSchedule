@@ -93,7 +93,7 @@ standard = "c++23"
 default = "gcc@16.2.0"
 
 [dependencies]
-threadschedule = { git = "https://github.com/Katze719/ThreadSchedule.git", tag = "v4.2.0", features = ["modules"] }
+threadschedule = { git = "https://github.com/Katze719/ThreadSchedule.git", tag = "v4.2.1", features = ["modules"] }
 ```
 
 To develop against a local checkout, use `path = "../ThreadSchedule"` in place

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v4.2.1
 
 - Reuse Conan header-only packages across C++ standards. Shared runtime packages
   retain the C++ standard in their package IDs.
